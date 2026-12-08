@@ -315,7 +315,8 @@
         <div class="section-head">
             <p class="section-label">Tortenanfrage</p>
             <h2 class="section-title">Erzählen Sie uns von Ihrer <em>Torte</em></h2>
-            <p class="section-intro">Füllen Sie das Formular aus – wir melden uns innerhalb von 48 Stunden.
+            <p class="section-intro">Füllen Sie das Formular aus – Ihre Anfrage wird als fertige WhatsApp-Nachricht
+                vorbereitet, die Sie nur noch absenden. Wir melden uns innerhalb von 48 Stunden.
                 Bitte mindestens 2 Wochen im Voraus anfragen. Alle Felder sind Pflichtfelder.</p>
         </div>
         <div class="bestellen-wrap card">
@@ -400,15 +401,15 @@
                     <label class="whatsapp-check" for="consent-all">
                         <input type="checkbox" id="consent-all" name="consent" />
                         <div class="whatsapp-custom-box"></div>
-                        <span class="whatsapp-check-label">Ich bin damit einverstanden, dass Bäckerei Alisa mich
-                            bezüglich meiner Anfrage <strong>telefonisch oder per WhatsApp</strong> kontaktiert.
-                            *</span>
+                        <span class="whatsapp-check-label">Ich bin damit einverstanden, dass meine Anfrage
+                            <strong>per WhatsApp</strong> an Bäckerei Alisa gesendet wird und ich dazu telefonisch
+                            oder per WhatsApp kontaktiert werde. *</span>
                     </label>
                 </div>
             </div>
 
             <div class="form-submit">
-                <button class="btn btn-outline-dark" id="submit-btn">Anfrage absenden</button>
+                <button class="btn btn-fill" id="submit-btn">Per WhatsApp senden</button>
             </div>
             <div class="form-message" id="form-message" role="status" aria-live="polite"></div>
         </div>
@@ -482,47 +483,29 @@
                 ? document.getElementById('f-anfrage-text').value.trim()
                 : '';
 
-            const payload = {
-                Vorname: document.getElementById('f-vorname').value.trim(),
-                Nachname: document.getElementById('f-nachname').value.trim(),
-                Telefonnummer: document.getElementById('f-tel').value.trim(),
-                Anlass: document.getElementById('f-anlass').value,
-                Abholtermin: document.getElementById('f-datum').value,
-                Portionen: document.getElementById('f-portionen').value,
-                Geschmacksrichtung: flavors,
-                'Wunschgeschmack (Anfrage)': anfrageText,
-                'Weitere Wünsche': document.getElementById('f-wuensche').value.trim(),
-                _subject: 'Neue Tortenbestellung – Bäckerei Alisa',
-                _template: 'table',
-                _captcha: 'false'
-            };
+            const val = id => document.getElementById(id).value.trim();
+            const datum = val('f-datum').split('-').reverse().join('.');
+            const lines = [
+                'Hallo Bäckerei Alisa, ich möchte eine Torte anfragen:',
+                '',
+                'Name: ' + val('f-vorname') + ' ' + val('f-nachname'),
+                'Telefon: ' + val('f-tel'),
+                'Anlass: ' + val('f-anlass'),
+                'Abholtermin: ' + datum,
+                'Portionen: ' + val('f-portionen'),
+                'Geschmacksrichtung: ' + flavors
+            ];
+            if (anfrageText) lines.push('Wunschgeschmack: ' + anfrageText);
+            if (val('f-wuensche')) lines.push('Weitere Wünsche: ' + val('f-wuensche'));
 
-            const btn = document.getElementById('submit-btn');
-            btn.disabled = true;
-            btn.textContent = 'Wird gesendet …';
-
-            fetch('https://formsubmit.co/ajax/0fef81c2ca41eb65b2b28398082e8f21', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                body: JSON.stringify(payload)
-            })
-                .then(res => res.json().then(data => ({ ok: res.ok, data })))
-                .then(({ ok, data }) => {
-                    if (!ok || data.success !== 'true') throw new Error(data.message || 'Sendefehler');
-                    showMessage('Vielen Dank für Ihre Anfrage! 🎂', 'Wir melden uns innerhalb von 48 Stunden telefonisch oder per WhatsApp bei Ihnen.', false);
-                    document.querySelectorAll('.bestellen-wrap input, .bestellen-wrap select, .bestellen-wrap textarea').forEach(el => {
-                        if (el.type === 'checkbox') el.checked = false;
-                        else el.value = '';
-                    });
-                    document.getElementById('anfrage-field').classList.remove('visible');
-                })
-                .catch(() => {
-                    showMessage('Das hat leider nicht geklappt.', 'Bitte versuchen Sie es erneut oder rufen Sie uns an: <a href="tel:+4915772519649" style="color:var(--brown);">+49 157 72519649</a>', true);
-                })
-                .finally(() => {
-                    btn.disabled = false;
-                    btn.textContent = 'Anfrage absenden';
-                });
+            // WhatsApp mit vorausgefüllter Nachricht öffnen – gesendet wird erst dort
+            const url = 'https://wa.me/4915772519649?text=' + encodeURIComponent(lines.join('\n'));
+            const win = window.open(url, '_blank');
+            if (win) win.opener = null;
+            showMessage('WhatsApp wird geöffnet …',
+                'Ihre Anfrage steht dort schon als Nachricht bereit – bitte tippen Sie in WhatsApp nur noch auf <strong style="display:inline;font:inherit;font-weight:500;color:inherit;margin:0;">Senden</strong>. ' +
+                'Hat sich WhatsApp nicht geöffnet? <a href="' + url + '" target="_blank" rel="noopener" style="color:var(--brown);">Hier tippen</a>.', false);
+            if (!win) window.location.href = url;
         });
     </script>
 

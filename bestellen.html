@@ -329,10 +329,6 @@
                     <label>Nachname *</label>
                     <input type="text" id="f-nachname" placeholder="Ihr Nachname" />
                 </div>
-                <div class="form-group full">
-                    <label>Telefonnummer *</label>
-                    <input type="tel" id="f-tel" placeholder="+49 …" />
-                </div>
                 <div class="form-group">
                     <label>Anlass *</label>
                     <select id="f-anlass">
@@ -433,7 +429,7 @@
             let valid = true;
 
             // Text / tel / date Felder
-            ['f-vorname', 'f-nachname', 'f-tel', 'f-datum'].forEach(id => {
+            ['f-vorname', 'f-nachname', 'f-datum'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el.value.trim()) {
                     el.classList.add('field-error', 'shake');
@@ -489,7 +485,6 @@
                 'Hallo Bäckerei Alisa, ich möchte eine Torte anfragen:',
                 '',
                 'Name: ' + val('f-vorname') + ' ' + val('f-nachname'),
-                'Telefon: ' + val('f-tel'),
                 'Anlass: ' + val('f-anlass'),
                 'Abholtermin: ' + datum,
                 'Portionen: ' + val('f-portionen'),

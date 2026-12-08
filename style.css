@@ -1003,3 +1003,10 @@ a.tag:hover {
         padding-right: .8rem;
     }
 }
+
+/* 3er-Raster: bleibt in der letzten Reihe ein einzelnes Foto übrig, steht es mittig */
+@media (min-width: 861px) {
+    .photo-grid:not(.photo-grid--4) > img:last-child:nth-child(3n + 1) {
+        grid-column: 2;
+    }
+}
